@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍎 Jugando con la Alimentación</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:'Nunito',sans-serif;
+  background:#FFF9F0;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ═══ STARS RAIN ═══ */
+.star-rain{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.star-rain span{
+  position:absolute;top:-30px;font-size:1.4rem;
+  animation:fall linear infinite;opacity:0;
+}
+@keyframes fall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* ═══ PANTALLA INICIO ═══ */
+#home{
+  min-height:100vh;position:relative;z-index:1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2rem;text-align:center;
+  background:linear-gradient(180deg,#AEE4FF 0%,#C8F5A0 60%,#FFE8A0 100%);
+}
+
+.sun{
+  position:absolute;top:20px;right:30px;font-size:5rem;
+  animation:spin-slow 10s linear infinite;
+}
+@keyframes spin-slow{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+.cloud{position:absolute;font-size:3rem;animation:drift 8s ease-in-out infinite alternate}
+.cloud:nth-child(1){top:30px;left:10%;}
+.cloud:nth-child(2){top:60px;left:60%;animation-delay:-3s;font-size:2rem;}
+
+.grass{
+  position:absolute;bottom:0;left:0;width:100%;
+  height:80px;overflow:hidden;
+}
+.grass-row{display:flex;gap:0}
+.blade{
+  width:30px;height:60px;background:#4CAF50;
+  border-radius:50% 50% 0 0;transform-origin:bottom;
+  animation:sway 2s ease-in-out infinite alternate;
+}
+.blade:nth-child(odd){animation-delay:-1s;background:#66BB6A;height:45px}
+@keyframes sway{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(30px)}}
+
+.home-title{
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(2.5rem,8vw,4.5rem);
+  color:#fff;
+  text-shadow:3px 3px 0 #E65100, 6px 6px 0 rgba(0,0,0,0.1);
+  line-height:1.1;margin-bottom:.5rem;position:relative;z-index:2;
+}
+.home-sub{
+  font-size:1.1rem;color:#3E2723;font-weight:700;
+  background:rgba(255,255,255,0.7);border-radius:50px;
+  padding:.4rem 1.5rem;margin-bottom:2rem;display:inline-block;
+}
+
+.stars-total{
+  background:#FF6F00;color:#fff;border-radius:50px;
+  padding:.5rem 1.5rem;font-size:1.1rem;font-weight:900;
+  margin-bottom:2rem;display:inline-flex;align-items:center;gap:.5rem;
+  box-shadow:0 4px 0 #BF360C;
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+
+/* ═══ CARDS JUEGOS ═══ */
+.game-grid{display:flex;flex-wrap:wrap;gap:1.2rem;justify-content:center;max-width:800px;position:relative;z-index:2;margin-bottom:80px;}
+
+.game-card{
+  background:#fff;border-radius:24px;padding:1.5rem 1.2rem;
+  cursor:pointer;flex:1;min-width:170px;max-width:210px;text-align:center;
+  border:4px solid transparent;position:relative;
+  transition:transform .2s,box-shadow .2s;
+  overflow:hidden;
+}
+.game-card::before{
+  content:'';position:absolute;inset:0;border-radius:20px;
+  opacity:.12;z-index:0;
+}
+.game-card:nth-child(1){border-color:#FF8F00;box-shadow:0 8px 0 #FF8F00;}
+.game-card:nth-child(1)::before{background:#FF8F00;}
+.game-card:nth-child(2){border-color:#7B1FA2;box-shadow:0 8px 0 #7B1FA2;}
+.game-card:nth-child(2)::before{background:#7B1FA2;}
+.game-card:nth-child(3){border-color:#00838F;box-shadow:0 8px 0 #00838F;}
+.game-card:nth-child(3)::before{background:#00838F;}
+.game-card:nth-child(4){border-color:#2E7D32;box-shadow:0 8px 0 #2E7D32;}
+.game-card:nth-child(4)::before{background:#2E7D32;}
+
+.game-card:hover{transform:translateY(-6px) scale(1.04);}
+.game-card:active{transform:translateY(2px);box-shadow:0 2px 0 currentColor!important;}
+
+.card-icon{font-size:3.5rem;display:block;margin-bottom:.5rem;position:relative;z-index:1;
+  animation:wiggle 3s ease-in-out infinite;}
+@keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-10deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}}
+.game-card:nth-child(2) .card-icon{animation-delay:-1s}
+.game-card:nth-child(3) .card-icon{animation-delay:-2s}
+.game-card:nth-child(4) .card-icon{animation-delay:-.5s}
+
+.card-name{font-family:'Fredoka One',cursive;font-size:1.1rem;color:#212121;position:relative;z-index:1;margin-bottom:.3rem;}
+.card-desc{font-size:.75rem;color:#555;font-weight:700;position:relative;z-index:1;}
+.card-badge{
+  position:absolute;top:-2px;right:-2px;
+  background:#FF3D00;color:#fff;font-size:.6rem;font-weight:900;
+  border-radius:0 18px 0 14px;padding:4px 10px;letter-spacing:.05em;
+}
+
+/* ═══ PANTALLA JUEGO ═══ */
+#game-screen{
+  display:none;min-height:100vh;flex-direction:column;
+  background:#FFF9F0;
+}
+.game-top{
+  background:linear-gradient(135deg,#1565C0,#1976D2);
+  padding:.8rem 1rem;display:flex;align-items:center;gap:.8rem;
+  position:sticky;top:0;z-index:50;
+  box-shadow:0 4px 0 #0D47A1;
+}
+.btn-back{
+  background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.4);
+  color:#fff;border-radius:50%;width:38px;height:38px;
+  cursor:pointer;font-size:1.3rem;display:flex;align-items:center;justify-content:center;
+  font-family:'Fredoka One',cursive;transition:all .2s;flex-shrink:0;
+}
+.btn-back:hover{background:rgba(255,255,255,.35);}
+.gtitle{font-family:'Fredoka One',cursive;color:#fff;font-size:1.2rem;flex:1;}
+.gscore{
+  background:#FFD600;color:#212121;border-radius:50px;
+  padding:.3rem 1rem;font-weight:900;font-size:.95rem;
+  box-shadow:0 3px 0 #F9A825;
+}
+
+.game-body{flex:1;padding:1.2rem;max-width:680px;margin:0 auto;width:100%;}
+
+/* progress */
+.prog-wrap{margin-bottom:1.2rem;}
+.prog-labels{display:flex;justify-content:space-between;font-size:.8rem;font-weight:700;color:#666;margin-bottom:.4rem;}
+.prog-track{background:#E0E0E0;border-radius:20px;height:14px;overflow:hidden;border:2px solid #BDBDBD;}
+.prog-fill{height:100%;border-radius:18px;background:linear-gradient(90deg,#66BB6A,#AED581);transition:width .6s;position:relative;}
+.prog-fill::after{content:'';position:absolute;right:0;top:0;width:8px;height:100%;background:rgba(255,255,255,.5);border-radius:50%;}
+
+/* ═══ QUIZ ═══ */
+.q-bubble{
+  background:#fff;border-radius:24px;padding:1.5rem;
+  border:3px solid #E3F2FD;margin-bottom:1rem;
+  position:relative;box-shadow:0 6px 0 #BBDEFB;
+}
+.q-tag{
+  display:inline-flex;align-items:center;gap:.3rem;
+  background:#E8F5E9;color:#2E7D32;font-weight:900;font-size:.72rem;
+  border-radius:50px;padding:3px 12px;margin-bottom:.8rem;text-transform:uppercase;
+  border:2px solid #A5D6A7;
+}
+.q-emoji{font-size:4rem;display:block;text-align:center;margin-bottom:.6rem;
+  animation:pop .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1) rotate(0)}}
+.q-text{font-family:'Fredoka One',cursive;font-size:1.2rem;color:#1A237E;line-height:1.4;}
+
+.opts{display:grid;gap:.65rem;margin-top:1.2rem;}
+.opt{
+  background:#FFF8E1;border:3px solid #FFC107;border-radius:18px;
+  padding:.85rem 1rem;cursor:pointer;text-align:left;
+  font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:700;
+  color:#333;transition:all .2s;display:flex;align-items:center;gap:.8rem;
+}
+.opt-letter{
+  width:34px;height:34px;border-radius:50%;background:#FFC107;
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-family:'Fredoka One',cursive;font-size:.9rem;flex-shrink:0;transition:all .2s;
+}
+.opt:hover:not(:disabled){background:#E1F5FE;border-color:#29B6F6;transform:translateX(6px);}
+.opt:hover:not(:disabled) .opt-letter{background:#29B6F6;}
+.opt.correct{background:#E8F5E9!important;border-color:#4CAF50!important;animation:shake-yes .4s;}
+.opt.correct .opt-letter{background:#4CAF50!important;}
+.opt.wrong{background:#FFEBEE!important;border-color:#F44336!important;animation:shake-no .4s;}
+.opt.wrong .opt-letter{background:#F44336!important;}
+@keyframes shake-yes{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes shake-no{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+.feedback{
+  border-radius:18px;padding:1rem 1.2rem;margin-top:.8rem;
+  font-size:.9rem;font-weight:700;display:none;align-items:flex-start;gap:.8rem;
+  border:3px solid;
+}
+.feedback.show{display:flex;animation:pop .3s;}
+.feedback.ok{background:#E8F5E9;border-color:#4CAF50;color:#1B5E20;}
+.feedback.bad{background:#FFEBEE;border-color:#F44336;color:#B71C1C;}
+.fb-icon{font-size:1.8rem;flex-shrink:0;}
+
+.btn-next{
+  width:100%;padding:1rem;border:none;border-radius:18px;
+  background:linear-gradient(135deg,#FF6F00,#FF8F00);color:#fff;
+  font-family:'Fredoka One',cursive;font-size:1.2rem;cursor:pointer;
+  box-shadow:0 6px 0 #BF360C;transition:all .2s;display:none;margin-top:.8rem;
+}
+.btn-next:hover{transform:translateY(-3px);box-shadow:0 9px 0 #BF360C;}
+.btn-next:active{transform:translateY(3px);box-shadow:0 3px 0 #BF360C;}
+.btn-next.show{display:block;animation:pop .3s;}
+
+/* ═══ PLATO EQUILIBRADO (Drag & Drop) ═══ */
+.plate-game{display:flex;flex-direction:column;gap:1rem;}
+.food-bank{
+  display:flex;flex-wrap:wrap;gap:.5rem;min-height:80px;
+  background:#E8F5E9;border-radius:18px;padding:.8rem;
+  border:3px dashed #A5D6A7;
+}
+.food-item{
+  font-size:2.2rem;cursor:grab;border-radius:12px;padding:.3rem .5rem;
+  background:#fff;border:3px solid #E0E0E0;transition:all .2s;
+  user-select:none;
+}
+.food-item:active{cursor:grabbing;transform:scale(1.2);z-index:100;}
+.food-item.dragging{opacity:.4;}
+
+.plate-zones{display:flex;gap:.8rem;flex-wrap:wrap;}
+.plate-zone{
+  flex:1;min-width:120px;min-height:100px;border-radius:18px;
+  border:3px dashed;padding:.6rem;transition:all .2s;
+  display:flex;flex-direction:column;
+}
+.zone-label{font-family:'Fredoka One',cursive;font-size:.85rem;text-align:center;margin-bottom:.4rem;}
+.zone-drop{
+  flex:1;display:flex;flex-wrap:wrap;gap:.3rem;
+  min-height:60px;border-radius:12px;padding:.3rem;
+  transition:background .2s;
+}
+.zone-drop.over{background:rgba(255,255,255,.6);}
+.plate-zone:nth-child(1){border-color:#4CAF50;background:#F1F8E9;}
+.plate-zone:nth-child(2){border-color:#FF9800;background:#FFF3E0;}
+.plate-zone:nth-child(3){border-color:#E91E63;background:#FCE4EC;}
+.plate-zone:nth-child(4){border-color:#2196F3;background:#E3F2FD;}
+.plate-zone:nth-child(1) .zone-label{color:#2E7D32;}
+.plate-zone:nth-child(2) .zone-label{color:#E65100;}
+.plate-zone:nth-child(3) .zone-label{color:#880E4F;}
+.plate-zone:nth-child(4) .zone-label{color:#0D47A1;}
+
+.btn-check{
+  width:100%;padding:1rem;border:none;border-radius:18px;
+  background:linear-gradient(135deg,#7B1FA2,#9C27B0);color:#fff;
+  font-family:'Fredoka One',cursive;font-size:1.2rem;cursor:pointer;
+  box-shadow:0 6px 0 #4A148C;margin-top:.5rem;transition:all .2s;
+}
+.btn-check:hover{transform:translateY(-3px);box-shadow:0 9px 0 #4A148C;}
+.btn-check:active{transform:translateY(3px);box-shadow:0 3px 0 #4A148C;}
+
+/* ═══ MEMORIA ═══ */
+.mem-stats{display:flex;gap:.8rem;margin-bottom:1rem;}
+.mem-stat{
+  flex:1;background:#fff;border-radius:14px;padding:.6rem;
+  text-align:center;border:3px solid #E0E0E0;
+}
+.mem-stat-v{font-family:'Fredoka One',cursive;font-size:1.8rem;color:#7B1FA2;}
+.mem-stat-l{font-size:.7rem;font-weight:700;color:#666;text-transform:uppercase;}
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;}
+.mc{
+  aspect-ratio:1;border-radius:14px;cursor:pointer;border:3px solid #7B1FA2;
+  background:#7B1FA2;display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;transition:all .25s;user-select:none;position:relative;overflow:hidden;
+}
+.mc::before{
+  content:'❓';font-size:1.5rem;
+  transition:opacity .2s;
+}
+.mc.flipped::before,.mc.matched::before{opacity:0;}
+.mc .mc-inner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;opacity:0;transition:opacity .2s;}
+.mc.flipped .mc-inner,.mc.matched .mc-inner{opacity:1;}
+.mc.flipped{background:#E3F2FD;border-color:#1565C0;}
+.mc.matched{background:#E8F5E9;border-color:#2E7D32;opacity:.8;cursor:default;}
+.mc-emoji{font-size:1.6rem;}
+.mc-name{font-size:.55rem;font-weight:900;color:#1B5E20;line-height:1;}
+
+/* ═══ DETECTIVE ═══ */
+.label-card{
+  background:#fff;border-radius:20px;padding:1.2rem;
+  border:3px solid #E8EAF6;box-shadow:0 6px 0 #C5CAE9;margin-bottom:1rem;
+}
+.label-top{display:flex;gap:1rem;align-items:center;margin-bottom:1rem;}
+.label-icon-big{font-size:3.5rem;}
+.label-pname{font-family:'Fredoka One',cursive;font-size:1.2rem;color:#1A237E;}
+.label-brand{font-size:.8rem;color:#888;font-weight:700;}
+.nut-row{display:flex;align-items:center;gap:.6rem;padding:.35rem 0;border-bottom:1px solid #F5F5F5;}
+.nut-name{font-size:.8rem;font-weight:700;color:#555;width:100px;flex-shrink:0;}
+.nut-val{font-size:.8rem;font-weight:900;color:#1A237E;width:80px;flex-shrink:0;}
+.nut-bar{flex:1;height:12px;background:#F0F0F0;border-radius:6px;overflow:hidden;}
+.nut-fill{height:100%;border-radius:6px;transition:width .6s;}
+.addtags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.8rem;}
+.atag{
+  padding:2px 10px;border-radius:20px;font-size:.7rem;font-weight:700;border:2px solid;
+}
+.atag.safe{background:#E8F5E9;color:#2E7D32;border-color:#A5D6A7;}
+.atag.caution{background:#FFF3E0;color:#E65100;border-color:#FFCC80;}
+.atag.danger{background:#FFEBEE;color:#B71C1C;border-color:#EF9A9A;}
+.verdict-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1rem;}
+.vbtn{
+  padding:.9rem;border-radius:18px;cursor:pointer;
+  font-family:'Fredoka One',cursive;font-size:1rem;
+  display:flex;flex-direction:column;align-items:center;gap:.3rem;
+  border:3px solid;transition:all .2s;
+}
+.vbtn:hover{transform:translateY(-4px);}
+.vbtn.ok{background:#E8F5E9;border-color:#4CAF50;color:#2E7D32;}
+.vbtn.bad{background:#FFEBEE;border-color:#F44336;color:#B71C1C;}
+.vbtn-icon{font-size:2rem;}
+
+/* ═══ RESULTADO ═══ */
+#result-screen{
+  display:none;min-height:100vh;flex-direction:column;align-items:center;
+  justify-content:center;padding:2rem;text-align:center;position:relative;
+  background:linear-gradient(180deg,#1565C0,#1976D2,#42A5F5);
+}
+.confetti-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.r-medal{font-size:7rem;animation:medal-in .6s cubic-bezier(.34,1.56,.64,1);}
+@keyframes medal-in{from{transform:scale(0) rotate(-30deg)}to{transform:scale(1) rotate(0)}}
+.r-title{font-family:'Fredoka One',cursive;font-size:2.2rem;color:#fff;margin:.5rem 0;}
+.r-big{font-family:'Fredoka One',cursive;font-size:5rem;color:#FFD600;line-height:1;}
+.r-lbl{color:rgba(255,255,255,.75);font-weight:700;margin-bottom:1.5rem;}
+.r-msg{background:rgba(255,255,255,.15);border-radius:20px;padding:1rem 1.5rem;
+  color:#fff;font-weight:700;max-width:380px;margin:0 auto 2rem;}
+.r-btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;}
+.rbtn{
+  padding:.9rem 2rem;border-radius:50px;font-family:'Fredoka One',cursive;
+  font-size:1.1rem;cursor:pointer;border:none;transition:all .2s;
+}
+.rbtn.a{background:#FFD600;color:#212121;box-shadow:0 5px 0 #F9A825;}
+.rbtn.b{background:rgba(255,255,255,.2);color:#fff;border:3px solid rgba(255,255,255,.4);}
+.rbtn:hover{transform:translateY(-4px);}
+.rbtn.a:active{transform:translateY(1px);box-shadow:0 2px 0 #F9A825;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════ HOME ══════════════════════════════ -->
+<div id="home">
+  <div class="star-rain" id="star-rain"></div>
+  <div class="cloud">☁️</div>
+  <div class="cloud">⛅</div>
+  <div class="sun">☀️</div>
+
+  <h1 class="home-title">🍎 Jugando con<br>la Alimentación</h1>
+  <p class="home-sub">¡Aprendé sobre comida saludable jugando!</p>
+
+  <div class="stars-total">⭐ <span id="total-stars">0</span> estrellas ganadas</div>
+
+  <div class="game-grid">
+    <div class="game-card" onclick="startQuiz()">
+      <span class="card-icon">🧠</span>
+      <div class="card-name">¡Quiz Veloz!</div>
+      <div class="card-desc">Respondé preguntas sobre nutrición</div>
+      <span class="card-badge">QUIZ</span>
+    </div>
+    <div class="game-card" onclick="startPlate()">
+      <span class="card-icon">🍽️</span>
+      <div class="card-name">Plato Equilibrado</div>
+      <div class="card-desc">Arrastrá los alimentos al grupo correcto</div>
+      <span class="card-badge">DRAG</span>
+    </div>
+    <div class="game-card" onclick="startMemory()">
+      <span class="card-icon">🃏</span>
+      <div class="card-name">Memoria Yummy</div>
+      <div class="card-desc">Encontrá los pares de alimentos</div>
+      <span class="card-badge">MEMORIA</span>
+    </div>
+    <div class="game-card" onclick="startDetective()">
+      <span class="card-icon">🕵️</span>
+      <div class="card-name">Detective de Etiquetas</div>
+      <div class="card-desc">¿Es saludable o no?</div>
+      <span class="card-badge">ETIQUETAS</span>
+    </div>
+  </div>
+
+  <div class="grass">
+    <div class="grass-row" id="grass-row"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ GAME ══════════════════════════════ -->
+<div id="game-screen" style="display:none">
+  <div class="game-top">
+    <button class="btn-back" onclick="goHome()">←</button>
+    <div class="gtitle" id="gtitle">Quiz</div>
+    <div class="gscore">⭐ <span id="cur-score">0</span></div>
+  </div>
+  <div class="game-body">
+    <div class="prog-wrap">
+      <div class="prog-labels"><span id="prog-txt">1 de 8</span><span id="prog-pct">0%</span></div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+
+    <!-- QUIZ SECTION -->
+    <div id="sec-quiz">
+      <div class="q-bubble">
+        <span class="q-emoji" id="q-em"></span>
+        <span class="q-tag">🔬 <span id="q-tag">Nutrición</span></span>
+        <div class="q-text" id="q-txt"></div>
+        <div class="opts" id="opts"></div>
+        <div class="feedback" id="feedback">
+          <span class="fb-icon" id="fb-ico"></span>
+          <div id="fb-txt"></div>
+        </div>
+      </div>
+      <button class="btn-next" id="btn-next" onclick="nextQ()">¡Siguiente! →</button>
+    </div>
+
+    <!-- PLATE SECTION -->
+    <div id="sec-plate" style="display:none">
+      <div class="q-bubble" style="margin-bottom:.8rem">
+        <div class="q-text" style="font-size:1rem">🍽️ Arrastrá cada alimento a su grupo nutricional. ¡Cuidado con los que confunden!</div>
+      </div>
+      <div class="plate-game">
+        <div class="food-bank" id="food-bank"></div>
+        <div class="plate-zones" id="plate-zones"></div>
+        <div class="feedback" id="plate-feedback"></div>
+        <button class="btn-check" id="btn-check" onclick="checkPlate()">🔍 ¡Revisar mi plato!</button>
+      </div>
+    </div>
+
+    <!-- MEMORY SECTION -->
+    <div id="sec-mem" style="display:none">
+      <div class="mem-stats">
+        <div class="mem-stat"><div class="mem-stat-v" id="mm">0</div><div class="mem-stat-l">Movimientos</div></div>
+        <div class="mem-stat"><div class="mem-stat-v" id="mp">0/8</div><div class="mem-stat-l">Pares</div></div>
+      </div>
+      <div class="mem-grid" id="mem-grid"></div>
+    </div>
+
+    <!-- DETECTIVE SECTION -->
+    <div id="sec-det" style="display:none">
+      <div class="label-card" id="det-label"></div>
+      <div class="verdict-row" id="det-verdict">
+        <button class="vbtn ok" onclick="verdict(true)"><span class="vbtn-icon">✅</span>¡Saludable!</button>
+        <button class="vbtn bad" onclick="verdict(false)"><span class="vbtn-icon">❌</span>No saludable</button>
+      </div>
+      <div class="feedback" id="det-fb" style="margin-top:.8rem"></div>
+      <button class="btn-next" id="det-next" style="display:none;margin-top:.8rem" onclick="nextDet()">Siguiente producto →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ RESULT ══════════════════════════════ -->
+<div id="result-screen" style="display:none">
+  <div class="confetti-wrap" id="confetti"></div>
+  <div class="r-medal" id="r-medal">🏆</div>
+  <div class="r-title" id="r-title">¡Genial!</div>
+  <div class="r-big" id="r-big">8</div>
+  <div class="r-lbl" id="r-lbl">respuestas correctas</div>
+  <div class="r-msg" id="r-msg"></div>
+  <div class="r-btns">
+    <button class="rbtn a" onclick="retry()">🔄 Jugar de nuevo</button>
+    <button class="rbtn b" onclick="goHome()">🏠 Inicio</button>
+  </div>
+</div>
+
+<script>
+// ═══ DATA ═══
+const quizQ = [
+  {e:"🥦",tag:"Verduras",q:"¿Cuál de estas NO es una verdura?",ops:["Zanahoria","Brócoli","Banana","Espinaca"],ok:2,exp:"La banana es una fruta, no una verdura. ¡Las frutas tienen semillas dentro!"},
+  {e:"💧",tag:"Hidratación",q:"¿Qué bebida es la más saludable para tomar todos los días?",ops:["Gaseosa","Jugo de caja","Agua","Bebida energizante"],ok:2,exp:"¡El agua es vida! Nuestro cuerpo necesita 6 a 8 vasos por día para funcionar bien."},
+  {e:"🥚",tag:"Proteínas",q:"¿Para qué sirven las proteínas en nuestro cuerpo?",ops:["Dan energía rápida","Construyen músculos y tejidos","Mantienen el calor","Son solo decoración"],ok:1,exp:"Las proteínas son los \"bloques\" que construyen músculos, piel, pelo y órganos. ¡Son súper importantes!"},
+  {e:"🦠",tag:"Higiene",q:"¿Cuánto tiempo mínimo hay que lavarse las manos?",ops:["3 segundos","10 segundos","20 segundos","1 minuto"],ok:2,exp:"20 segundos es el tiempo mínimo para eliminar gérmenes. ¡Cantá el cumpleaños feliz dos veces mientras te lavás!"},
+  {e:"🍫",tag:"Nutrición",q:"¿Qué pasa si comemos demasiada azúcar?",ops:["Nos hace más inteligentes","Puede causar caries y problemas de salud","No pasa nada","Nos da más energía siempre"],ok:1,exp:"El exceso de azúcar puede causar caries, diabetes y sobrepeso. ¡Todo con moderación!"},
+  {e:"🌾",tag:"Energía",q:"¿De dónde viene la energía que usamos para jugar?",ops:["De los carbohidratos (pan, arroz, papa)","Solo de las golosinas","Del aire que respiramos","De los colores de la comida"],ok:0,exp:"Los carbohidratos como el pan, arroz y papa son el combustible principal de nuestro cuerpo. ¡Son como nafta para un auto!"},
+  {e:"🥛",tag:"Calcio",q:"¿Qué nutriente nos ayuda a tener huesos y dientes fuertes?",ops:["Vitamina C","Calcio","Hierro","Grasa"],ok:1,exp:"El calcio, que está en la leche, yogur y queso, es el constructor de huesos y dientes. ¡Sin calcio nos quebraríamos fácil!"},
+  {e:"🍎",tag:"Vitaminas",q:"¿Para qué sirve la vitamina C de las frutas y verduras?",ops:["Para dormir mejor","Para que el pelo crezca más rápido","Ayuda a nuestras defensas y cicatrizar heridas","Para ver de noche"],ok:2,exp:"¡La vitamina C es el escudo de nuestro cuerpo! Nos ayuda a combatir enfermedades y sanar más rápido cuando nos lastimamos."}
+];
+
+const plateData = {
+  zones:[
+    {name:"🥦 Verduras y Frutas",key:"vf"},
+    {name:"🍞 Cereales",key:"ce"},
+    {name:"🥩 Proteínas",key:"pr"},
+    {name:"🥛 Lácteos",key:"la"}
+  ],
+  foods:[
+    {e:"🥕",n:"Zanahoria",zone:"vf"},{e:"🍎",n:"Manzana",zone:"vf"},
+    {e:"🥦",n:"Brócoli",zone:"vf"},{e:"🍌",n:"Banana",zone:"vf"},
+    {e:"🍞",n:"Pan integral",zone:"ce"},{e:"🍚",n:"Arroz",zone:"ce"},
+    {e:"🌽",n:"Choclo",zone:"ce"},{e:"🍝",n:"Fideos",zone:"ce"},
+    {e:"🥚",n:"Huevo",zone:"pr"},{e:"🥩",n:"Carne",zone:"pr"},
+    {e:"🐟",n:"Pescado",zone:"pr"},{e:"🥜",n:"Maní",zone:"pr"},
+    {e:"🥛",n:"Leche",zone:"la"},{e:"🧀",n:"Queso",zone:"la"},
+    {e:"🍦",n:"Yogur",zone:"la"},{e:"🧈",n:"Manteca",zone:"la"}
+  ]
+};
+
+const memPairs = [
+  {e:"🍎",n:"Manzana"},{e:"🥕",n:"Zanahoria"},
+  {e:"🥛",n:"Leche"},{e:"🥚",n:"Huevo"},
+  {e:"🍞",n:"Pan"},{e:"🐟",n:"Pescado"},
+  {e:"🍌",n:"Banana"},{e:"🥦",n:"Brócoli"}
+];
+
+const detData = [
+  {
+    icon:"🧃",name:"Jugo de Caja Tropical",brand:"FruitMax",
+    nuts:[
+      {n:"Calorías",v:"110 kcal",pct:18,c:"#FF8F00"},
+      {n:"Azúcar",v:"26 g",pct:87,c:"#F44336"},
+      {n:"Vitamina C",v:"80 mg",pct:89,c:"#4CAF50"},
+      {n:"Sodio",v:"15 mg",pct:5,c:"#4CAF50"}
+    ],
+    adds:[{t:"E-330 Ácido cítrico",c:"safe"},{t:"Colorante artificial",c:"caution"},{t:"E-951 Aspartamo",c:"caution"}],
+    ok:false,
+    exp:"¡26 gramos de azúcar por vaso es muchísimo! Casi como 6 cucharaditas de azúcar. El jugo de fruta natural entera es mucho mejor."
+  },
+  {
+    icon:"🍫",name:"Barra Chocolatada",brand:"ChocoMax",
+    nuts:[
+      {n:"Calorías",v:"280 kcal",pct:45,c:"#FF8F00"},
+      {n:"Azúcar",v:"32 g",pct:100,c:"#F44336"},
+      {n:"Grasas sat.",v:"8 g",pct:78,c:"#FF5722"},
+      {n:"Sodio",v:"120 mg",pct:20,c:"#FF8F00"}
+    ],
+    adds:[{t:"E-322 Lecitina",c:"safe"},{t:"Aroma artificial",c:"caution"},{t:"Colorante caramelo",c:"caution"}],
+    ok:false,
+    exp:"Esta barra tiene casi 8 cucharaditas de azúcar y muchas grasas saturadas. Es un alimento para comer muy de vez en cuando."
+  },
+  {
+    icon:"🥛",name:"Yogur Natural Entero",brand:"FarmFresh",
+    nuts:[
+      {n:"Calorías",v:"85 kcal",pct:13,c:"#4CAF50"},
+      {n:"Proteínas",v:"8 g",pct:48,c:"#4CAF50"},
+      {n:"Calcio",v:"220 mg",pct:65,c:"#4CAF50"},
+      {n:"Azúcar",v:"5 g",pct:18,c:"#4CAF50"}
+    ],
+    adds:[{t:"Lactobacilos vivos",c:"safe"},{t:"Bifidobacterias",c:"safe"}],
+    ok:true,
+    exp:"¡Excelente! El yogur natural tiene proteínas, calcio y bacterias buenas para la panza. Sin colorantes ni azúcar extra."
+  },
+  {
+    icon:"🥜",name:"Barra de Cereal con Avena",brand:"GranoNat",
+    nuts:[
+      {n:"Calorías",v:"95 kcal",pct:14,c:"#4CAF50"},
+      {n:"Fibra",v:"4 g",pct:55,c:"#4CAF50"},
+      {n:"Azúcar",v:"6 g",pct:22,c:"#66BB6A"},
+      {n:"Sodio",v:"60 mg",pct:9,c:"#4CAF50"}
+    ],
+    adds:[{t:"E-322 Lecitina de soja",c:"safe"},{t:"E-300 Vitamina C",c:"safe"}],
+    ok:true,
+    exp:"¡Muy buena opción! Rica en fibra, poca azúcar y sin aditivos artificiales. Perfecta para una merienda nutritiva."
+  }
+];
+
+// ═══ STATE ═══
+let S={mode:null,qi:0,score:0,stars:0,di:0,mf:[],mm:0,mv:0,mlocked:false,mcards:[],plateItems:{}};
+
+// ═══ INIT ═══
+function buildGrass(){
+  const r=document.getElementById('grass-row');
+  for(let i=0;i<30;i++){const b=document.createElement('div');b.className='blade';b.style.animationDelay=(Math.random()*2)+'s';r.appendChild(b);}
+}
+function buildStars(){
+  const c=document.getElementById('star-rain');
+  const icons=['⭐','🌟','✨','🍎','🥕','🥦','🍌','🥛'];
+  for(let i=0;i<14;i++){
+    const s=document.createElement('span');
+    s.textContent=icons[Math.floor(Math.random()*icons.length)];
+    s.style.left=Math.random()*100+'%';
+    s.style.animationDuration=(4+Math.random()*6)+'s';
+    s.style.animationDelay=(Math.random()*6)+'s';
+    s.style.fontSize=(1+Math.random())+'rem';
+    c.appendChild(s);
+  }
+}
+buildGrass();buildStars();
+
+// ═══ NAV ═══
+function showOnly(id){
+  ['home','game-screen','result-screen'].forEach(s=>{
+    const el=document.getElementById(s);
+    el.style.display=s===id?'flex':'none';
+    if(s===id)el.style.flexDirection='column';
+  });
+}
+function goHome(){showOnly('home');document.getElementById('total-stars').textContent=S.stars;}
+function retry(){
+  if(S.mode==='quiz')startQuiz();
+  else if(S.mode==='plate')startPlate();
+  else if(S.mode==='mem')startMemory();
+  else startDetective();
+}
+function showSec(id){
+  ['sec-quiz','sec-plate','sec-mem','sec-det'].forEach(s=>document.getElementById(s).style.display='none');
+  document.getElementById(id).style.display='block';
+}
+
+// ═══ QUIZ ═══
+function startQuiz(){
+  S.mode='quiz';S.qi=0;S.score=0;
+  document.getElementById('gtitle').textContent='¡Quiz Veloz! 🧠';
+  document.getElementById('cur-score').textContent='0';
+  showOnly('game-screen');showSec('sec-quiz');
+  renderQ();
+}
+function renderQ(){
+  const q=quizQ[S.qi],tot=quizQ.length;
+  const pct=Math.round(S.qi/tot*100);
+  document.getElementById('prog-txt').textContent=`Pregunta ${S.qi+1} de ${tot}`;
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('q-em').textContent=q.e;
+  document.getElementById('q-em').style.animation='none';
+  setTimeout(()=>document.getElementById('q-em').style.animation='pop .4s cubic-bezier(.34,1.56,.64,1)',10);
+  document.getElementById('q-tag').textContent=q.tag;
+  document.getElementById('q-txt').textContent=q.q;
+  const c=document.getElementById('opts');c.innerHTML='';
+  ['A','B','C','D'].forEach((l,i)=>{
+    const b=document.createElement('button');b.className='opt';
+    b.innerHTML=`<span class="opt-letter">${l}</span>${q.ops[i]}`;
+    b.onclick=()=>pickQ(i);c.appendChild(b);
+  });
+  document.getElementById('feedback').className='feedback';
+  document.getElementById('btn-next').className='btn-next';
+}
+function pickQ(i){
+  const q=quizQ[S.qi];
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('feedback');
+  if(i===q.ok){
+    document.querySelectorAll('.opt')[i].classList.add('correct');
+    S.score++;document.getElementById('cur-score').textContent=S.score;
+    fb.className='feedback ok show';
+    document.getElementById('fb-ico').textContent='🎉';
+    document.getElementById('fb-txt').innerHTML=`<strong>¡Correcto!</strong> ${q.exp}`;
+  }else{
+    document.querySelectorAll('.opt')[i].classList.add('wrong');
+    document.querySelectorAll('.opt')[q.ok].classList.add('correct');
+    fb.className='feedback bad show';
+    document.getElementById('fb-ico').textContent='😅';
+    document.getElementById('fb-txt').innerHTML=`<strong>¡Casi!</strong> ${q.exp}`;
+  }
+  document.getElementById('btn-next').className='btn-next show';
+}
+function nextQ(){
+  S.qi++;
+  if(S.qi>=quizQ.length){endGame(S.score,quizQ.length,'quiz');return;}
+  renderQ();
+}
+
+// ═══ PLATE ═══
+function startPlate(){
+  S.mode='plate';S.plateItems={};
+  plateData.zones.forEach(z=>S.plateItems[z.key]=[]);
+  document.getElementById('gtitle').textContent='Plato Equilibrado 🍽️';
+  document.getElementById('cur-score').textContent='0';
+  document.getElementById('prog-txt').textContent='Completá el plato';
+  document.getElementById('prog-pct').textContent='';
+  document.getElementById('prog-fill').style.width='0%';
+  showOnly('game-screen');showSec('sec-plate');
+  buildPlate();
+}
+function buildPlate(){
+  const bank=document.getElementById('food-bank');bank.innerHTML='';
+  const shuffled=[...plateData.foods].sort(()=>Math.random()-.5);
+  shuffled.forEach(f=>{
+    const d=document.createElement('div');d.className='food-item';
+    d.textContent=f.e;d.title=f.n;d.dataset.zone=f.zone;d.dataset.name=f.n;
+    d.draggable=true;
+    d.addEventListener('dragstart',e=>{e.dataTransfer.setData('zone',f.zone);e.dataTransfer.setData('name',f.n);e.dataTransfer.setData('emoji',f.e);d.classList.add('dragging');});
+    d.addEventListener('dragend',()=>d.classList.remove('dragging'));
+    d.addEventListener('touchstart',touchStart,{passive:true});
+    d.addEventListener('touchend',touchEnd);
+    bank.appendChild(d);
+  });
+  const zones=document.getElementById('plate-zones');zones.innerHTML='';
+  plateData.zones.forEach(z=>{
+    const div=document.createElement('div');div.className='plate-zone';
+    div.innerHTML=`<div class="zone-label">${z.name}</div><div class="zone-drop" id="drop-${z.key}"></div>`;
+    zones.appendChild(div);
+    const drop=div.querySelector('.zone-drop');
+    drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});
+    drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+    drop.addEventListener('drop',e=>{
+      e.preventDefault();drop.classList.remove('over');
+      const zone=e.dataTransfer.getData('zone');
+      const name=e.dataTransfer.getData('name');
+      const emoji=e.dataTransfer.getData('emoji');
+      const dragging=document.querySelector('.dragging');
+      if(dragging){dragging.remove();}
+      const tag=document.createElement('div');tag.className='food-item';tag.style.fontSize='1.6rem';
+      tag.textContent=emoji;tag.title=name;tag.dataset.zone=zone;tag.dataset.name=name;
+      drop.appendChild(tag);
+    });
+  });
+  document.getElementById('plate-feedback').className='feedback';
+}
+
+let touchEl=null,touchClone=null;
+function touchStart(e){
+  touchEl=e.currentTarget;
+  touchClone=touchEl.cloneNode(true);
+  touchClone.style.cssText=`position:fixed;opacity:.85;pointer-events:none;z-index:999;font-size:2.5rem;`;
+  document.body.appendChild(touchClone);
+}
+function touchEnd(e){
+  if(!touchEl||!touchClone){return;}
+  touchClone.remove();
+  const t=e.changedTouches[0];
+  const el=document.elementFromPoint(t.clientX,t.clientY);
+  const drop=el?.closest('.zone-drop');
+  if(drop){
+    const f={zone:touchEl.dataset.zone,name:touchEl.dataset.name,e:touchEl.textContent};
+    const tag=document.createElement('div');tag.className='food-item';tag.style.fontSize='1.6rem';
+    tag.textContent=f.e;tag.title=f.name;tag.dataset.zone=f.zone;
+    drop.appendChild(tag);
+    touchEl.remove();
+  }
+  touchEl=null;touchClone=null;
+}
+document.addEventListener('touchmove',e=>{
+  if(!touchClone)return;
+  const t=e.touches[0];
+  touchClone.style.left=(t.clientX-25)+'px';
+  touchClone.style.top=(t.clientY-25)+'px';
+},{passive:true});
+
+function checkPlate(){
+  let correct=0,total=0;
+  plateData.zones.forEach(z=>{
+    const drop=document.getElementById('drop-'+z.key);
+    drop.querySelectorAll('.food-item').forEach(item=>{
+      total++;
+      if(item.dataset.zone===z.key)correct++;
+    });
+  });
+  const fb=document.getElementById('plate-feedback');
+  const pct=total===0?0:Math.round(correct/total*100);
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-pct').textContent=pct+'%';
+  if(total===0){
+    fb.className='feedback bad show';fb.innerHTML='<span class="fb-icon">😊</span><div>¡Arrastrá los alimentos primero!</div>';
+    return;
+  }
+  S.score=correct;
+  document.getElementById('cur-score').textContent=correct;
+  if(pct>=75){
+    fb.className='feedback ok show';
+    fb.innerHTML=`<span class="fb-icon">🎉</span><div><strong>¡Genial! ${correct}/${total} bien ubicados.</strong> ¡Sabés mucho de grupos alimentarios!</div>`;
+    setTimeout(()=>endGame(correct,total,'plate'),1800);
+  }else{
+    fb.className='feedback bad show';
+    fb.innerHTML=`<span class="fb-icon">🤔</span><div><strong>${correct}/${total} bien ubicados.</strong> Algunos alimentos están en el grupo incorrecto. ¡Revisá y volvé a intentar!</div>`;
+  }
+}
+
+// ═══ MEMORY ═══
+function startMemory(){
+  S.mode='mem';S.mf=[];S.mm=0;S.mv=0;S.mlocked=false;
+  document.getElementById('gtitle').textContent='Memoria Yummy 🃏';
+  document.getElementById('cur-score').textContent='0';
+  document.getElementById('prog-txt').textContent='Encontrá los 8 pares';
+  document.getElementById('prog-pct').textContent='0%';
+  document.getElementById('prog-fill').style.width='0%';
+  document.getElementById('mm').textContent='0';
+  document.getElementById('mp').textContent='0/8';
+  showOnly('game-screen');showSec('sec-mem');
+  buildMemGrid();
+}
+function buildMemGrid(){
+  const doubled=[...memPairs,...memPairs].map((p,i)=>({...p,id:i})).sort(()=>Math.random()-.5);
+  S.mcards=doubled;
+  const g=document.getElementById('mem-grid');g.innerHTML='';
+  doubled.forEach((c,i)=>{
+    const d=document.createElement('div');d.className='mc';d.dataset.i=i;
+    d.innerHTML=`<div class="mc-inner"><div class="mc-emoji">${c.e}</div><div class="mc-name">${c.n}</div></div>`;
+    d.onclick=()=>flipMem(d,i);
+    g.appendChild(d);
+  });
+}
+function flipMem(el,i){
+  if(S.mlocked)return;
+  if(el.classList.contains('flipped')||el.classList.contains('matched'))return;
+  el.classList.add('flipped');
+  S.mf.push({el,i});
+  if(S.mf.length===2){
+    S.mv++;document.getElementById('mm').textContent=S.mv;
+    S.mlocked=true;
+    const [a,b]=S.mf;
+    if(S.mcards[a.i].n===S.mcards[b.i].n){
+      a.el.classList.add('matched');b.el.classList.add('matched');
+      S.mm++;
+      document.getElementById('mp').textContent=`${S.mm}/8`;
+      const pct=Math.round(S.mm/8*100);
+      document.getElementById('prog-pct').textContent=pct+'%';
+      document.getElementById('prog-fill').style.width=pct+'%';
+      document.getElementById('cur-score').textContent=S.mm;
+      S.mf=[];S.mlocked=false;
+      if(S.mm===8)setTimeout(()=>endGame(S.mm,8,'mem'),400);
+    }else{
+      setTimeout(()=>{
+        a.el.classList.remove('flipped');b.el.classList.remove('flipped');
+        S.mf=[];S.mlocked=false;
+      },800);
+    }
+  }
+}
+
+// ═══ DETECTIVE ═══
+function startDetective(){
+  S.mode='det';S.di=0;S.score=0;
+  document.getElementById('gtitle').textContent='Detective 🕵️';
+  document.getElementById('cur-score').textContent='0';
+  showOnly('game-screen');showSec('sec-det');
+  renderDet();
+}
+function renderDet(){
+  const p=detData[S.di],tot=detData.length;
+  const pct=Math.round(S.di/tot*100);
+  document.getElementById('prog-txt').textContent=`Producto ${S.di+1} de ${tot}`;
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('prog-fill').style.width=pct+'%';
+  const nutHTML=p.nuts.map(n=>`
+    <div class="nut-row">
+      <div class="nut-name">${n.n}</div>
+      <div class="nut-val">${n.v}</div>
+      <div class="nut-bar"><div class="nut-fill" style="width:${n.pct}%;background:${n.c}"></div></div>
+    </div>`).join('');
+  const tagHTML=p.adds.map(a=>`<span class="atag ${a.c}">${a.t}</span>`).join('');
+  document.getElementById('det-label').innerHTML=`
+    <div class="label-top">
+      <div class="label-icon-big">${p.icon}</div>
+      <div><div class="label-pname">${p.name}</div><div class="label-brand">${p.brand}</div></div>
+    </div>
+    ${nutHTML}
+    <div style="margin-top:.6rem;font-size:.72rem;font-weight:700;color:#777;text-transform:uppercase;">Aditivos</div>
+    <div class="addtags">${tagHTML}</div>
+  `;
+  document.getElementById('det-verdict').style.display='grid';
+  document.getElementById('det-fb').className='feedback';
+  document.getElementById('det-next').style.display='none';
+}
+function verdict(userOk){
+  const p=detData[S.di];
+  document.getElementById('det-verdict').style.display='none';
+  const fb=document.getElementById('det-fb');
+  if(userOk===p.ok){
+    S.score++;document.getElementById('cur-score').textContent=S.score;
+    fb.className='feedback ok show';
+    fb.innerHTML=`<span class="fb-icon">🎉</span><div><strong>¡Correcto!</strong> ${p.exp}</div>`;
+  }else{
+    fb.className='feedback bad show';
+    fb.innerHTML=`<span class="fb-icon">😮</span><div><strong>¡Casi!</strong> ${p.exp}</div>`;
+  }
+  document.getElementById('det-next').style.display='block';
+}
+function nextDet(){
+  S.di++;
+  if(S.di>=detData.length){endGame(S.score,detData.length,'det');return;}
+  renderDet();
+}
+
+// ═══ END GAME ═══
+function endGame(sc,tot,mode){
+  S.stars+=sc;
+  const pct=Math.round(sc/tot*100);
+  let medal='🏆',title='¡Increíble!',msg='';
+  if(pct>=80){medal='🏆';title='¡Campeón de la Nutrición!';msg='¡Sabés muchísimo sobre alimentación saludable! ¡Sos un experto!';}
+  else if(pct>=60){medal='🥈';title='¡Muy bien hecho!';msg='¡Excelente trabajo! Seguí aprendiendo sobre los grupos de alimentos.';}
+  else if(pct>=40){medal='🥉';title='¡Buen intento!';msg='¡Estás en camino! Repasá los grupos de alimentos y volvé a intentarlo.';}
+  else{medal='📚';title='¡A practicar!';msg='¡Cada intento enseña algo nuevo! Revisá el tema y volvé a jugar.';}
+  document.getElementById('r-medal').textContent=medal;
+  document.getElementById('r-title').textContent=title;
+  document.getElementById('r-big').textContent=`${sc}/${tot}`;
+  document.getElementById('r-lbl').textContent=mode==='mem'?'pares encontrados':mode==='plate'?'alimentos bien ubicados':'respuestas correctas';
+  document.getElementById('r-msg').textContent=msg;
+  showOnly('result-screen');
+  launchConfetti();
+}
+
+function launchConfetti(){
+  const c=document.getElementById('confetti');c.innerHTML='';
+  const items=['🎉','⭐','🍎','🥕','🥦','🌟','🎊','✨'];
+  for(let i=0;i<25;i++){
+    const s=document.createElement('div');
+    s.style.cssText=`position:absolute;font-size:${1.5+Math.random()}rem;left:${Math.random()*100}%;top:-40px;animation:fall ${2+Math.random()*3}s linear ${Math.random()*2}s forwards;`;
+    s.textContent=items[Math.floor(Math.random()*items.length)];
+    c.appendChild(s);
+  }
+}
+</script>
+</body>
+</html>
